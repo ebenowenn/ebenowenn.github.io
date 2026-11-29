@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ebenowen.com — Stats</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#F7F4EF;--ink:#1C1A17;--accent:#B85C2A;--accent-lt:#E8C5AE;--mute:#8A847C;--line:#E4DED5;--card:#FFFDF9}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,sans-serif;padding:2rem clamp(1rem,4vw,3rem) 4rem;max-width:1200px;margin:auto}
+h1,h2,.num,.lbl,button,select{font-family:"Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+header{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:1.2rem;margin-bottom:1.5rem}
+h1{font-size:2.4rem;line-height:1}h1 span{color:var(--accent)}
+.sub{color:var(--mute);font-size:.85rem;margin-top:.3rem}
+.ctrl{display:flex;gap:.5rem;align-items:center}
+select,button{background:var(--card);border:1px solid var(--line);padding:.45rem .8rem;font-size:.9rem;color:var(--ink);cursor:pointer}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.live{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--mute);font-family:"Barlow Condensed";letter-spacing:.08em;text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:p 2s infinite}@keyframes p{50%{opacity:.25}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1rem}
+.card{background:var(--card);border:1px solid var(--line);padding:1.2rem 1.3rem}
+.lbl{font-size:.75rem;color:var(--mute)}
+.num{font-size:2.6rem;line-height:1.1;font-weight:700}
+.delta{font-size:.8rem;color:var(--mute)}.delta.up{color:#3d7a4a}.delta.down{color:var(--accent)}
+.chart{height:220px;display:flex;align-items:flex-end;gap:3px;margin-top:1rem;position:relative}
+.bar{flex:1;background:var(--accent-lt);min-height:2px;position:relative;transition:background .15s}
+.bar:hover{background:var(--accent)}
+.bar:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translate(-50%,-6px);background:var(--ink);color:var(--bg);font-size:.75rem;padding:.2rem .45rem;white-space:nowrap;z-index:2}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:.75rem;margin-top:.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-top:1rem}
+.row{display:grid;grid-template-columns:1fr auto;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--line);position:relative;font-size:.92rem}
+.row:last-child{border:0}
+.row .fill{position:absolute;left:0;top:15%;height:70%;background:var(--accent-lt);opacity:.45;z-index:0}
+.row span{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row b{position:relative;z-index:1;font-weight:500}
+h2{font-size:1.05rem;margin-bottom:.6rem}
+.empty{color:var(--mute);font-size:.9rem;padding:.5rem 0}
+#setup{max-width:520px;margin:4rem auto}
+#setup input{width:100%;padding:.7rem;border:1px solid var(--line);background:var(--card);font:inherit;margin:.8rem 0}
+#setup ol{padding-left:1.2rem;color:var(--mute);font-size:.9rem}
+#err{color:var(--accent);margin-top:.5rem;font-size:.9rem}
+footer{margin-top:2rem;color:var(--mute);font-size:.8rem;display:flex;justify-content:space-between}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body>
+
+<div id="setup" hidden>
+  <h1>Eben <span>Stats</span></h1>
+  <p class="sub">One-time setup — connect your GoatCounter account.</p>
+  <ol style="margin-top:1rem">
+    <li>Open <a href="https://ebenowen.goatcounter.com/user/api" target="_blank">ebenowen.goatcounter.com/user/api</a></li>
+    <li>Create a key with <b>"Read statistics"</b> ticked</li>
+    <li>Paste it below. It's stored only in this browser.</li>
+  </ol>
+  <input id="key" type="password" placeholder="GoatCounter API key"/>
+  <button class="primary" onclick="saveKey()">Connect</button>
+  <div id="err"></div>
+</div>
+
+<main id="app" hidden>
+  <header>
+    <div>
+      <h1>ebenowen<span>.com</span></h1>
+      <div class="sub"><span class="live"><i class="dot"></i> Live · refreshes every 60s</span> · <span id="upd"></span></div>
+    </div>
+    <div class="ctrl">
+      <select id="range" onchange="load()">
+        <option value="7">Last 7 days</option>
+        <option value="30" selected>Last 30 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="365">Last 12 months</option>
+      </select>
+      <button onclick="load()">Refresh</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="card"><div class="lbl">Visitors</div><div class="num" id="k-total">–</div><div class="delta" id="k-delta"></div></div>
+    <div class="card"><div class="lbl">Today</div><div class="num" id="k-today">–</div><div class="delta">since midnight UTC</div></div>
+    <div class="card"><div class="lbl">Daily average</div><div class="num" id="k-avg">–</div><div class="delta" id="k-best"></div></div>
+    <div class="card"><div class="lbl">CV downloads</div><div class="num" id="k-cv">–</div><div class="delta">if tracked as a page</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Visitors per day</h2>
+    <div class="chart" id="chart"></div>
+    <div class="axis"><span id="ax-a"></span><span id="ax-b"></span></div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><h2>Where they came from</h2><div id="refs"></div></div>
+    <div class="card"><h2>Pages</h2><div id="pages"></div></div>
+    <div class="card"><h2>Countries</h2><div id="locs"></div></div>
+    <div class="card"><h2>Devices</h2><div id="sizes"></div></div>
+  </section>
+
+  <footer><span>Data: GoatCounter · no cookies</span><a href="#" onclick="forget();return false">Disconnect</a></footer>
+</main>
+
+<script>
+const BASE='https://ebenowen.goatcounter.com/api/v0';
+const $=id=>document.getElementById(id);
+const fmt=n=>(n||0).toLocaleString('en-GB');
+const iso=d=>d.toISOString().slice(0,10);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let timer;
+
+function saveKey(){const k=$('key').value.trim();if(!k)return;localStorage.gcKey=k;start()}
+function forget(){delete localStorage.gcKey;location.reload()}
+
+async function api(path){
+  const r=await fetch(BASE+path,{headers:{Authorization:'Bearer '+localStorage.gcKey,'Content-Type':'application/json'}});
+  if(r.status===401||r.status===403)throw new Error('auth');
+  if(r.status===429){await sleep(1100);return api(path)}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
+function list(el,items,label){
+  const max=Math.max(1,...items.map(i=>i.count));
+  $(el).innerHTML=items.length?items.slice(0,8).map(i=>
+    `<div class="row"><i class="fill" style="width:${i.count/max*100}%"></i><span title="${esc(label(i))}">${esc(label(i))}</span><b>${fmt(i.count)}</b></div>`).join('')
+    :'<div class="empty">No data yet</div>';
+}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function load(){
+  const days=+$('range').value;
+  const end=new Date(), start=new Date(Date.now()-(days-1)*864e5);
+  const pStart=new Date(start-days*864e5), pEnd=new Date(start-864e5);
+  const q=`start=${iso(start)}&end=${iso(end)}`;
+  try{
+    const tot=await api(`/stats/total?${q}`);           await sleep(260);
+    const prev=await api(`/stats/total?start=${iso(pStart)}&end=${iso(pEnd)}`); await sleep(260);
+    const hits=await api(`/stats/hits?${q}&limit=20`);   await sleep(260);
+    const refs=await api(`/stats/toprefs?${q}&limit=10`);await sleep(260);
+    const locs=await api(`/stats/locations?${q}&limit=10`);await sleep(260);
+    const sizes=await api(`/stats/sizes?${q}&limit=10`);
+
+    const daily=(tot.stats||[]).map(s=>({day:s.day,n:s.daily??(s.hourly||[]).reduce((a,b)=>a+b,0)}));
+    const total=tot.total??daily.reduce((a,d)=>a+d.n,0);
+    $('k-total').textContent=fmt(total);
+    const p=prev.total||0;
+    if(p){const ch=Math.round((total-p)/p*100);$('k-delta').textContent=`${ch>=0?'▲':'▼'} ${Math.abs(ch)}% vs previous ${days} days`;$('k-delta').className='delta '+(ch>=0?'up':'down')}
+    else $('k-delta').textContent='no previous period data';
+    $('k-today').textContent=fmt(daily.length?daily[daily.length-1].n:0);
+    $('k-avg').textContent=fmt(Math.round(total/days*10)/10);
+    const best=daily.reduce((a,d)=>d.n>a.n?d:a,{n:0});
+    $('k-best').textContent=best.n?`Best day ${new Date(best.day).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${best.n}`:'';
+
+    const max=Math.max(1,...daily.map(d=>d.n));
+    $('chart').innerHTML=daily.map(d=>`<div class="bar" style="height:${d.n/max*100}%" data-t="${new Date(d.day).toLocaleDateString('en-GB',{day:'numeric',month:'short'})} · ${d.n}"></div>`).join('');
+    if(daily.length){const f=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'});$('ax-a').textContent=f(daily[0].day);$('ax-b').textContent=f(daily[daily.length-1].day)}
+
+    const h=(hits.hits||[]);
+    list('pages',h,i=>i.title&&i.title!==i.path?`${i.path}  ·  ${i.title}`:i.path);
+    const cv=h.filter(i=>/cv|\.pdf/i.test(i.path)).reduce((a,i)=>a+i.count,0);
+    $('k-cv').textContent=fmt(cv);
+    list('refs',(refs.stats||[]),i=>i.name||'Direct / unknown');
+    list('locs',(locs.stats||[]),i=>i.name||'Unknown');
+    list('sizes',(sizes.stats||[]),i=>i.name||'Unknown');
+    $('upd').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    if(e.message==='auth'){delete localStorage.gcKey;$('err').textContent='That key didn\'t work — make sure "Read statistics" is ticked.';show(false)}
+    else $('upd').textContent='Couldn\'t load ('+e.message+') — retrying';
+  }
+}
+
+function show(app){$('app').hidden=!app;$('setup').hidden=app}
+function start(){show(true);load();clearInterval(timer);timer=setInterval(load,60000)}
+localStorage.gcKey?start():show(false);
+</script>
+</body>
+</html>
