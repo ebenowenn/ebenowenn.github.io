@@ -84,8 +84,8 @@ if (h.startsWith('c-')) {
     const sc = document.getElementById('sc'), face = document.getElementById('face');
     const back = face.innerHTML;
     const front = t
-      ? `<div><div class="fest T">Traitor</div><p>Stay hidden. Each night, quietly agree with your fellow traitors who to murder.</p>${d.m?.length?`<p><b>Fellow traitors:</b><br>${d.m.map(esc).join(', ')}</p>`:'<p>You are the only traitor.</p>'}</div>`
-      : `<div><div class="fest F">Faithful</div><p>Find the traitors and banish them before they murder you all.</p></div>`;
+      ? `<div><div class="fest T">Traitor</div><p>Pretend to be Faithful. Lie, bluff and point the finger at others so nobody suspects you.</p><p>At night, when the host calls the Traitors, you secretly pick who gets murdered.</p>${d.m?.length?`<p><b>Fellow traitors:</b><br>${d.m.map(esc).join(', ')}</p>`:'<p>You are the only traitor.</p>'}</div>`
+      : `<div><div class="fest F">Faithful</div><p>Someone at this table is lying. Watch, question and vote to banish the Traitors before they pick you all off.</p></div>`;
     const show = e => { e.preventDefault(); sc.classList.add('rev'); face.innerHTML = front; };
     const hide = () => { sc.classList.remove('rev'); face.innerHTML = back; };
     sc.addEventListener('pointerdown', show);
