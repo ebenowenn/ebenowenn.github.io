@@ -143,7 +143,7 @@ function act(i, how) {
 }
 
 function night() {
-  const v = S.players.map((p,i)=>[p,i]).filter(([p])=>p.alive&&p.r==='F');
+  const v = S.players.map((p,i)=>[p,i]).filter(([p])=>p.alive);
   const o = document.createElement('div'); o.className='big show';
   o.innerHTML = `<div><div class="fest" style="font-size:56px">Night falls</div>
     <p style="font-size:20px">Everyone close your eyes.<br>Traitors only: open your eyes and quietly tap your victim.</p>
