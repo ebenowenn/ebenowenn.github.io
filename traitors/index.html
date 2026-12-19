@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Traitors</title>
+<meta name="claude:search" content="A party game host page for a Christmas social deduction game with secret Traitors and Faithful. The host enters player names, deals hidden roles as QR codes that each player scans on their phone, then runs banishments, murders and a running scoreboard on the laptop. Deep green and red festive design, similar to a werewolf or mafia party game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3b2c;--deep:#0a2a1f;--ink:#fdf6e9;--mute:#bcd3c6;--red:#c8102e;--gold:#f2c14e;--card:#134a37}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 10% 0,#1b5a43 0,transparent 40%),radial-gradient(circle at 90% 100%,#5a1020 0,transparent 45%)}
+h1,h2,.fest{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,7vw,56px);color:var(--gold)}
+h2{font-size:32px;color:var(--gold);margin-bottom:8px}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,.btn{font:700 16px Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--gold);background:transparent;color:var(--ink);cursor:pointer}
+button.p{background:var(--red);border-color:var(--red)}
+button.on{background:var(--gold);color:var(--deep)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+textarea,input{font:16px Nunito,sans-serif;width:100%;padding:12px;border-radius:12px;border:2px solid #2d6b53;background:var(--deep);color:var(--ink)}
+.panel{background:var(--card);border-radius:20px;padding:20px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.qr{background:#fff;color:#111;border-radius:16px;padding:14px;text-align:center;break-inside:avoid}
+.qr .nm{font:900 20px Nunito;margin-bottom:6px}
+.qr canvas,.qr img{margin:0 auto;max-width:100%}
+.qr small{color:#555}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.pc{border-radius:14px;padding:12px;background:var(--deep);border:2px solid #2d6b53}
+.pc b{font-size:18px;display:block}
+.pc.dead{opacity:.55}
+.pc .tag{font-size:13px;color:var(--mute)}
+.pc .row button{min-height:38px;padding:4px 10px;font-size:14px}
+.big{position:fixed;inset:0;background:rgba(5,20,14,.94);display:none;place-items:center;text-align:center;z-index:9;padding:20px}
+.big.show{display:grid}
+.big .fest{font-size:clamp(48px,11vw,110px)}
+.T{color:#ff4d5e}.F{color:var(--gold)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;text-align:left;border-bottom:1px solid #2d6b53}
+td.n{text-align:right;font-weight:900;font-size:20px;color:var(--gold)}
+.mute{color:var(--mute)}
+/* phone card */
+.cardview{min-height:100vh;display:grid;place-items:center;padding:20px;text-align:center}
+.secret{width:min(360px,90vw);aspect-ratio:2.5/3.5;border-radius:24px;display:grid;place-items:center;padding:24px;user-select:none;-webkit-user-select:none;cursor:pointer;
+background:repeating-linear-gradient(45deg,var(--red) 0 18px,#a80d26 18px 36px);border:6px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.secret.rev{background:var(--deep)}
+.secret .fest{font-size:64px}
+@media(prefers-reduced-motion:no-preference){.big.show .fest{animation:pop .6s ease}@keyframes pop{from{transform:scale(.3);opacity:0}}}
+@media print{nav,.noprint,header button{display:none}body{background:#fff}.qr{border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<div id="app"><main><h1>Christmas Traitors</h1><p>Loading…</p></main></div>
+<div class="big" id="big"><div><div class="fest" id="bigT"></div><p id="bigS" style="font-size:22px"></p><button id="bigX">Continue</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+// Link that players' QR codes open. Set after publishing.
+const BASE = "https://ebenowen.com/traitors/";
+const KEY = "jinglebells";
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc = str => [...new TextEncoder().encode(str)].map((b,i)=>(b^KEY.charCodeAt(i%KEY.length)).toString(16).padStart(2,'0')).join('');
+const dec = hex => new TextDecoder().decode(new Uint8Array(hex.match(/../g).map((h,i)=>parseInt(h,16)^KEY.charCodeAt(i%KEY.length))));
+
+// ---------- phone card view ----------
+const h = location.hash.slice(1);
+if (h.startsWith('c-')) {
+  let d; try { d = JSON.parse(dec(h.slice(2))); } catch { d = null; }
+  if (!d) { app.innerHTML = '<div class="cardview"><p>That card could not be read. Ask the host for a fresh QR.</p></div>'; }
+  else {
+    const t = d.r === 'T';
+    app.innerHTML = `<div class="cardview"><div>
+      <h1 style="margin-bottom:8px">${esc(d.n)}</h1>
+      <p class="mute">Hide your screen, then press and hold the card.</p>
+      <div class="secret" id="sc"><div id="face"><div class="fest" style="color:var(--gold)">?</div><p>Hold to reveal</p></div></div>
+      <p class="mute" style="margin-top:16px">Game ${esc(d.g)}. Let go to hide it again.</p></div></div>`;
+    const sc = document.getElementById('sc'), face = document.getElementById('face');
+    const back = face.innerHTML;
+    const front = t
+      ? `<div><div class="fest T">Traitor</div><p>Stay hidden. Each night, quietly agree with your fellow traitors who to murder.</p>${d.m?.length?`<p><b>Fellow traitors:</b><br>${d.m.map(esc).join(', ')}</p>`:'<p>You are the only traitor.</p>'}</div>`
+      : `<div><div class="fest F">Faithful</div><p>Find the traitors and banish them before they murder you all.</p></div>`;
+    const show = e => { e.preventDefault(); sc.classList.add('rev'); face.innerHTML = front; };
+    const hide = () => { sc.classList.remove('rev'); face.innerHTML = back; };
+    sc.addEventListener('pointerdown', show);
+    ['pointerup','pointerleave','pointercancel'].forEach(x => sc.addEventListener(x, hide));
+    sc.addEventListener('contextmenu', e => e.preventDefault());
+  }
+} else {
+// ---------- host view ----------
+let S = {view:'setup', names:'', traitors:0, game:0, players:[], log:[], scores:{}, revealed:false, winner:null};
+const save = () => { try { localStorage.setItem('xmasTraitors', JSON.stringify(S)); } catch {} };
+const big = document.getElementById('big');
+const flash = (t, cls, s) => { const b=document.getElementById('bigT'); b.textContent=t; b.className='fest '+cls; document.getElementById('bigS').textContent=s; big.classList.add('show'); };
+document.getElementById('bigX').onclick = () => big.classList.remove('show');
+
+const shuffle = a => { a=[...a]; for (let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const suggest = n => Math.max(1, Math.round(n/4.5));
+
+function deal() {
+  const names = [...new Set(S.names.split(/\n|,/).map(s=>s.trim()).filter(Boolean))];
+  if (names.length < 4) { S.err = 'Add at least 4 players.'; return render(); }
+  const k = Math.min(S.traitors || suggest(names.length), names.length-2);
+  const tset = new Set(shuffle(names).slice(0,k));
+  S.game++; S.err=''; S.winner=null; S.revealed=false; S.log=[];
+  S.players = names.map(n => ({n, r: tset.has(n)?'T':'F', alive:true}));
+  names.forEach(n => S.scores[n] ??= 0);
+  S.view='cards'; render();
+}
+const link = p => {
+  const mates = p.r==='T' ? S.players.filter(q=>q.r==='T'&&q.n!==p.n).map(q=>q.n) : [];
+  return BASE + '#c-' + enc(JSON.stringify({n:p.n, r:p.r, m:mates, g:S.game}));
+};
+
+function check() {
+  const alive = S.players.filter(p=>p.alive), t = alive.filter(p=>p.r==='T').length, f = alive.length - t;
+  if (t === 0) S.winner = 'F'; else if (t >= f) S.winner = 'T';
+  if (S.winner) {
+    S.players.forEach(p => {
+      if (S.winner==='T' && p.r==='T') S.scores[p.n] += 3;
+      if (S.winner==='F' && p.r==='F') S.scores[p.n] += p.alive ? 2 : 1;
+    });
+    setTimeout(()=>flash(S.winner==='T'?'Traitors win':'Faithful win', S.winner, S.winner==='T'?'Traitors get 3 points each.':'Surviving faithful get 2 points, fallen faithful 1.'), 2600);
+  }
+}
+function act(i, how) {
+  const p = S.players[i]; if (!p.alive || S.winner) return;
+  p.alive = false;
+  if (how === 'banish') {
+    S.log.unshift(`Banished ${p.n}: ${p.r==='T'?'a Traitor':'Faithful'}`);
+    flash(p.r==='T'?'Traitor!':'Faithful…', p.r, `${p.n} was ${p.r==='T'?'a TRAITOR':'FAITHFUL'}.`);
+  } else {
+    S.log.unshift(`Murdered in the night: ${p.n}`);
+    flash('Murdered', 'T', `${p.n} was found under the tree this morning.`);
+  }
+  check(); render();
+}
+
+function render() {
+  save();
+  const tab = (v,l) => `<button data-view="${v}" class="${S.view===v?'on':''}" ${v!=='setup'&&!S.players.length?'disabled':''}>${l}</button>`;
+  let body = '';
+  if (S.view === 'setup') {
+    const n = S.names.split(/\n|,/).filter(s=>s.trim()).length;
+    body = `<div class="panel"><h2>Who's playing?</h2>
+      <p class="mute">One name per line. Everyone gets a QR code; they scan their own to see their secret role.</p>
+      <textarea id="names" rows="8" placeholder="Mum&#10;Dad&#10;Granny&#10;Uncle Pete">${esc(S.names)}</textarea>
+      <div class="row" style="margin-top:12px"><label for="tr">Traitors</label>
+      <input id="tr" type="number" min="1" max="6" style="width:90px" value="${S.traitors||''}" placeholder="${n?suggest(n):'auto'}">
+      <span class="mute">${n} players, suggested ${n?suggest(n):'–'} traitor${suggest(n)>1?'s':''}</span></div>
+      ${S.err?`<p class="T">${esc(S.err)}</p>`:''}
+      <p><button class="p" id="deal">Deal secret roles</button></p></div>
+      <div class="panel"><h2>How to play</h2>
+      <p>1. Deal roles, then let each person scan their own QR in private and hold the card to peek.<br>
+      2. <b>Night:</b> everyone closes their eyes. The host says "Traitors, open your eyes" and they silently point at a victim. Mark them <i>Murder</i>.<br>
+      3. <b>Day:</b> argue, accuse, vote. Mark the loser <i>Banish</i> and the laptop reveals their role.<br>
+      4. Faithful win when every traitor is gone. Traitors win when they equal the faithful.</p></div>`;
+  } else if (S.view === 'cards') {
+    body = `<div class="panel noprint"><h2>Scan your own card</h2><p class="mute">Game ${S.game}. Codes are scrambled, so nobody can tell roles by looking at them. Pass the laptop round, or print this page.</p></div>
+      <div class="grid">${S.players.map((p,i)=>`<div class="qr"><div class="nm">${esc(p.n)}</div><div id="q${i}"></div><small>Scan with your phone camera</small></div>`).join('')}</div>
+      <p class="noprint"><button class="p" data-view="play">Everyone's seen their card: start</button></p>`;
+  } else if (S.view === 'play') {
+    const alive = S.players.filter(p=>p.alive);
+    body = `<div class="panel"><div class="row" style="justify-content:space-between"><h2>Game ${S.game}</h2>
+      <span class="mute">${alive.length} alive · ${S.players.filter(p=>p.r==='T'&&!p.alive).length} traitor${S.players.filter(p=>p.r==='T'&&!p.alive).length===1?'':'s'} caught</span></div>
+      ${S.winner?`<p class="fest ${S.winner}" style="font-size:40px">${S.winner==='T'?'The Traitors win!':'The Faithful win!'}</p>`:''}
+      <div class="pl">${S.players.map((p,i)=>`<div class="pc ${p.alive?'':'dead'}"><b>${esc(p.n)}</b>
+        <div class="tag">${p.alive?(S.revealed?(p.r==='T'?'<span class="T">Traitor</span>':'Faithful'):'Alive'):(p.r==='T'?'<span class="T">Traitor, out</span>':'Faithful, out')}</div>
+        ${p.alive&&!S.winner?`<div class="row" style="margin-top:6px"><button data-b="${i}">Banish</button><button data-m="${i}">Murder</button></div>`:''}</div>`).join('')}</div>
+      <div class="row" style="margin-top:14px"><button id="peek">${S.revealed?'Hide roles':'Host peek: show roles'}</button><button class="p" id="again">New game, same players</button></div></div>
+      <div class="panel"><h2>What happened</h2>${S.log.length?S.log.map(l=>`<div>${esc(l)}</div>`).join(''):'<p class="mute">Nothing yet. Start with a night or a vote.</p>'}</div>`;
+  } else {
+    const rows = Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);
+    body = `<div class="panel"><h2>Christmas leaderboard</h2>
+      <table><tr><th>#</th><th>Player</th><th style="text-align:right">Points</th></tr>
+      ${rows.map(([n,s],i)=>`<tr><td>${i===0&&s>0?'★':i+1}</td><td>${esc(n)}</td><td class="n">${s}</td></tr>`).join('')}</table>
+      <p class="mute">Traitors win: 3 each. Faithful win: 2 for survivors, 1 for the fallen. Carries across games.</p>
+      <button id="reset">Reset scores</button></div>`;
+  }
+  app.innerHTML = `<main><header><h1>Christmas Traitors</h1><nav>${tab('setup','Players')}${tab('cards','QR cards')}${tab('play','Game')}${tab('scores','Scores')}</nav></header>${body}</main>`;
+
+  if (S.view==='cards') S.players.forEach((p,i)=>{ try { new QRCode(document.getElementById('q'+i), {text:link(p), width:180, height:180, correctLevel:QRCode.CorrectLevel.L}); } catch { document.getElementById('q'+i).textContent='QR failed to load'; } });
+  const $ = id => document.getElementById(id);
+  $('names')?.addEventListener('input', e => { S.names = e.target.value; save(); });
+  $('names')?.addEventListener('change', render);
+  $('tr')?.addEventListener('input', e => { S.traitors = +e.target.value || 0; save(); });
+  $('deal')?.addEventListener('click', deal);
+  $('again')?.addEventListener('click', deal);
+  $('peek')?.addEventListener('click', () => { S.revealed=!S.revealed; render(); });
+  $('reset')?.addEventListener('click', e => { if (e.target.dataset.sure) { S.scores={}; Object.keys(S.scores); S.players.forEach(p=>S.scores[p.n]=0); render(); } else { e.target.dataset.sure=1; e.target.textContent='Tap again to reset'; } });
+  app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { S.view=b.dataset.view; render(); });
+  app.querySelectorAll('[data-b]').forEach(b => b.onclick = () => act(+b.dataset.b,'banish'));
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => act(+b.dataset.m,'murder'));
+}
+
+const start = d => {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('xmasTraitors')); } catch {}
+  S = Object.assign(S, d && d.view ? d : (saved || {}));
+  window.claude?.hot?.snapshot?.(() => S);
+  render();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+}
+</script>
+</body>
+</html>
