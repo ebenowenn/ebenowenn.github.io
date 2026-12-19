@@ -142,6 +142,18 @@ function act(i, how) {
   check(); render();
 }
 
+function night() {
+  const v = S.players.map((p,i)=>[p,i]).filter(([p])=>p.alive&&p.r==='F');
+  const o = document.createElement('div'); o.className='big show';
+  o.innerHTML = `<div><div class="fest" style="font-size:56px">Night falls</div>
+    <p style="font-size:20px">Everyone close your eyes.<br>Traitors only: open your eyes and quietly tap your victim.</p>
+    <div class="row" style="justify-content:center;max-width:700px;margin:0 auto">${v.map(([p,i])=>`<button data-v="${i}">${esc(p.n)}</button>`).join('')}</div></div>`;
+  document.body.appendChild(o);
+  o.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+    o.innerHTML = `<div><div class="fest" style="font-size:56px">Done</div><p style="font-size:20px">Traitors, close your eyes.<br>When everyone is ready, the host wakes the house.</p><button class="p" id="wake">Wake up</button></div>`;
+    o.querySelector('#wake').onclick=()=>{ o.remove(); act(+b.dataset.v,'murder'); };
+  });
+}
 function render() {
   save();
   const tab = (v,l) => `<button data-view="${v}" class="${S.view===v?'on':''}" ${v!=='setup'&&!S.players.length?'disabled':''}>${l}</button>`;
@@ -158,7 +170,7 @@ function render() {
       <p><button class="p" id="deal">Deal secret roles</button></p></div>
       <div class="panel"><h2>How to play</h2>
       <p>1. Deal roles, then let each person scan their own QR in private and hold the card to peek.<br>
-      2. <b>Night:</b> everyone closes their eyes. The host says "Traitors, open your eyes" and they silently point at a victim. Mark them <i>Murder</i>.<br>
+      2. <b>Night:</b> tap <i>Night falls</i>. Everyone closes their eyes, the Traitors open theirs and secretly tap their victim on the laptop. Then tap <i>Wake up</i> to reveal who died.<br>
       3. <b>Day:</b> argue, accuse, vote. Mark the loser <i>Banish</i> and the laptop reveals their role.<br>
       4. Faithful win when every traitor is gone. Traitors win when they equal the faithful.</p></div>`;
   } else if (S.view === 'cards') {
@@ -172,8 +184,8 @@ function render() {
       ${S.winner?`<p class="fest ${S.winner}" style="font-size:40px">${S.winner==='T'?'The Traitors win!':'The Faithful win!'}</p>`:''}
       <div class="pl">${S.players.map((p,i)=>`<div class="pc ${p.alive?'':'dead'}"><b>${esc(p.n)}</b>
         <div class="tag">${p.alive?(S.revealed?(p.r==='T'?'<span class="T">Traitor</span>':'Faithful'):'Alive'):(p.r==='T'?'<span class="T">Traitor, out</span>':'Faithful, out')}</div>
-        ${p.alive&&!S.winner?`<div class="row" style="margin-top:6px"><button data-b="${i}">Banish</button><button data-m="${i}">Murder</button></div>`:''}</div>`).join('')}</div>
-      <div class="row" style="margin-top:14px"><button id="peek">${S.revealed?'Hide roles':'Host peek: show roles'}</button><button class="p" id="again">New game, same players</button></div></div>
+        ${p.alive&&!S.winner?`<div class="row" style="margin-top:6px"><button data-b="${i}">Banish</button></div>`:''}</div>`).join('')}</div>
+      <div class="row" style="margin-top:14px">${S.winner?'':'<button class="p" id="night">Night falls</button>'}<button id="peek">${S.revealed?'Hide roles':'Host peek: show roles'}</button><button class="p" id="again">New game, same players</button></div></div>
       <div class="panel"><h2>What happened</h2>${S.log.length?S.log.map(l=>`<div>${esc(l)}</div>`).join(''):'<p class="mute">Nothing yet. Start with a night or a vote.</p>'}</div>`;
   } else {
     const rows = Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);
@@ -196,6 +208,7 @@ function render() {
   $('reset')?.addEventListener('click', e => { if (e.target.dataset.sure) { S.scores={}; Object.keys(S.scores); S.players.forEach(p=>S.scores[p.n]=0); render(); } else { e.target.dataset.sure=1; e.target.textContent='Tap again to reset'; } });
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { S.view=b.dataset.view; render(); });
   app.querySelectorAll('[data-b]').forEach(b => b.onclick = () => act(+b.dataset.b,'banish'));
+  $('night')?.addEventListener('click', night);
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => act(+b.dataset.m,'murder'));
 }
 
