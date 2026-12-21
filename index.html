@@ -529,7 +529,7 @@
       min-width: 220px;
     }
     .skill-card:hover { background: var(--bg); }
-    .skill-card-icon { font-size: 1.6rem; margin-bottom: 1rem; display: block; }
+    .skill-card-icon { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.6rem; line-height: 1; color: var(--accent); margin-bottom: 1rem; display: block; }
     .skill-card-title {
       font-size: 0.78rem;
       font-weight: 600;
@@ -848,6 +848,8 @@
       letter-spacing: 0.08em;
     }
 
+    .contact-email-plain a.contact-email-btn { display: inline-block; margin-top: 0.4rem; padding: 0.8rem 1.4rem; border: 1px solid var(--accent); color: var(--bg) !important; background: var(--accent); font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.08em; text-decoration: none !important; transition: background .2s, color .2s; }
+    .contact-email-plain a.contact-email-btn:hover { background: transparent; color: var(--accent) !important; }
     .contact-notes { margin-top: 0.6rem; font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(247,244,239,0.4); }
 
     /* ── FOOTER ── */
@@ -1018,16 +1020,6 @@
             <div class="stat-num">11+</div>
             <div class="stat-label">Global Brands Delivered For</div>
           </div>
-          <div class="about-logos">
-            <div class="about-logos-label">Brands and companies worked with</div>
-            <div class="about-logos-strip">
-              <img src="logo-amazon-flat.png" alt="Amazon"/>
-              <img src="logo-lego-flat.png" alt="Lego"/>
-          <img src="logo-kenvue-flat.png" alt="Kenvue"/>
-          <img src="logo-wpp-production-flat.svg" alt="WPP Production"/>
-          <img src="logo-omnicom-flat.png" alt="Omnicom Production"/>
-            </div>
-          </div>
         </div>
         <div class="about-bio reveal reveal-d2">
           <p>
@@ -1035,7 +1027,7 @@
           </p>
           <p>
             Technical QC, encoding, versioning and asset delivery from ingest to distribution.<br>
-            — Promoted from Junior Edit Assistant at Omnicom Production; most recently QC/IO Specialist at <strong>Flawless AI</strong>, leading QC ingest and training the team.<br>
+            — Promoted from Junior Edit Assistant at Omnicom Production; QC/IO Specialist at <strong>Flawless AI</strong>, leading QC ingest and training the team; most recently Senior Media Transfer Operator at <strong>WPP&nbsp;Production</strong>.<br>
             — Designed and deployed three AI agents on Omnicom's enterprise platform to cut manual turnaround in compliance, media plans and campaign workflows.<br>
             — Built and launched two software products using AI-assisted development.<br>
             — First-class BA in Media Production from the University of South Wales.
@@ -1074,7 +1066,7 @@
       <div class="skills-grid reveal reveal-d1">
 
         <div class="skill-card">
-          <span class="skill-card-icon">🎯</span>
+          <span class="skill-card-icon">01</span>
           <div class="skill-card-title">Quality Control</div>
           <div class="skill-tags">
             <span class="tag">Technical QC</span>
@@ -1087,7 +1079,7 @@
         </div>
 
         <div class="skill-card">
-          <span class="skill-card-icon">📦</span>
+          <span class="skill-card-icon">02</span>
           <div class="skill-card-title">Asset Delivery</div>
           <div class="skill-tags">
             <span class="tag">Telestream Vantage</span>
@@ -1100,7 +1092,7 @@
         </div>
 
         <div class="skill-card">
-          <span class="skill-card-icon">🤝</span>
+          <span class="skill-card-icon">03</span>
           <div class="skill-card-title">Technical Producing</div>
           <div class="skill-tags">
             <span class="tag">Ingest &amp; MAM</span>
@@ -1112,7 +1104,7 @@
         </div>
 
         <div class="skill-card">
-          <span class="skill-card-icon">🤖</span>
+          <span class="skill-card-icon">04</span>
           <div class="skill-card-title">AI &amp; Automation</div>
           <div class="skill-tags">
             <span class="tag">AI Agent Development</span>
@@ -1124,7 +1116,7 @@
         </div>
 
         <div class="skill-card">
-          <span class="skill-card-icon">🎬</span>
+          <span class="skill-card-icon">05</span>
           <div class="skill-card-title">Production Pipeline</div>
           <div class="skill-tags">
             <span class="tag">Premiere Pro</span>
@@ -1137,7 +1129,7 @@
         </div>
 
         <div class="skill-card">
-          <span class="skill-card-icon">🌍</span>
+          <span class="skill-card-icon">06</span>
           <div class="skill-card-title">Industry Knowledge</div>
           <div class="skill-tags">
             <span class="tag">Media Plan Interpretation</span>
@@ -1417,6 +1409,7 @@
         const link = document.createElement('a');
         link.href = 'mailto:' + addr;
         link.textContent = addr;
+        link.className = 'contact-email-btn';
         el.appendChild(link);
       }
     })();
