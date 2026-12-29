@@ -974,7 +974,10 @@
     }
     .clock.counting .clock-n { display: grid; }
     .clock.counting .clock-face { background: var(--ink); }
-    .clock.counting .clock-face img { visibility: hidden; }
+    .clock-face img { transition: opacity 0.5s ease; }
+    .clock.counting .clock-face img { opacity: 0; }
+    .clock.settle .clock-hand { transition: transform 0.7s ease-out; }
+    .clock.settle .clock-arc { transition: stroke-dasharray 0.7s ease-out; }
     .nav-inner { max-width: 1360px; padding: 0 clamp(1.25rem, 4vw, 3.5rem); }
     .clock-hand { transform-origin: 300px 300px; }
     .clock-arc { transform: rotate(-90deg); transform-origin: 300px 300px; }
@@ -1622,14 +1625,22 @@
       let seen = false;
       try { seen = sessionStorage.slateSeen; sessionStorage.slateSeen = 1; } catch (e) {}
       if (still || seen) return live();
-      const step = 650, t0 = performance.now();
-      clock.classList.add('counting');
-      (function tick(t) {
+      const step = 1000; let t0 = 0;
+      clock.classList.add('counting'); set(0);
+      const tick = t => {
+        t0 = t0 || t;
         const e = Math.max(0, t - t0), i = Math.floor(e / step);
-        if (i > 2) return live();
-        n.textContent = 3 - i; set((e % step) / step);
+        if (i > 2) {
+          // Sweep forward from 12 to the current second, then tick normally
+          set(0); hand.getBoundingClientRect();
+          clock.classList.add('settle'); setTimeout(() => clock.classList.remove('settle'), 800);
+          return live();
+        }
+        n.textContent = 3 - i; set(e / (step * 3));
         requestAnimationFrame(tick);
-      })(t0);
+      };
+      // Wait for fonts so the first number gets its full second
+      Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(tick));
     })();
   </script>
 </body>
