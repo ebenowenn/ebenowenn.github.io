@@ -927,6 +927,79 @@
       /* Section padding */
       section { padding: 2.5rem 0; }
     }
+
+    /* ── SLATE COVER ── */
+    #hero.slate {
+      display: block; min-height: 0; padding: 58px 0 0; overflow: visible;
+      background: var(--ink); color: var(--bg);
+    }
+    #hero.slate::before { display: none; }
+    .slate-in {
+      max-width: 1360px; margin: 0 auto;
+      min-height: calc(100svh - 58px - 124px);
+      padding: clamp(1rem, 3vh, 2.5rem) clamp(1.25rem, 4vw, 3.5rem);
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+      gap: clamp(1.5rem, 4vw, 4rem); align-items: center;
+    }
+    .slate-name {
+      font-family: var(--font-display); font-weight: 600; text-transform: uppercase;
+      font-size: clamp(4rem, 12vw, 11rem); line-height: 0.82; letter-spacing: -0.01em;
+      margin: 0 0 clamp(1.5rem, 4vh, 2.5rem) -0.04em;
+    }
+    .slate-rows { margin: 0; border-top: 1px solid rgba(247,244,239,0.28); }
+    .slate-rows div {
+      display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline;
+      padding: 0.62rem 0; border-bottom: 1px solid rgba(247,244,239,0.28);
+    }
+    .slate-rows dt { font-size: 0.95rem; color: rgba(247,244,239,0.62); }
+    .slate-rows dd {
+      margin: 0; font-family: var(--font-display); font-weight: 500;
+      font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.2;
+    }
+    .slate-links { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-top: 1.75rem; }
+    .slate-links a {
+      color: var(--bg); font-size: 1.05rem; font-weight: 500; padding: 0.35rem 0;
+      text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em;
+      text-decoration-color: rgba(247,244,239,0.45);
+    }
+    .slate-links a:hover, .slate-links a:focus-visible { text-decoration-color: var(--bg); }
+    .slate-rows .half { grid-template-columns: 7rem minmax(0, 1fr) 5.5rem minmax(0, 0.8fr); }
+    .clock { position: relative; margin: 0; width: min(100%, calc(100svh - 58px - 124px - 3rem)); aspect-ratio: 1; justify-self: end; }
+    .clock svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .clock-face { position: absolute; inset: 13%; border-radius: 50%; overflow: hidden; background: #2a2722; }
+    .clock-face img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; filter: grayscale(1) contrast(1.05) brightness(0.94); display: block; }
+    .clock-n {
+      position: absolute; inset: 0; display: none; place-items: center; background: var(--ink);
+      font-family: var(--font-display); font-weight: 600; font-size: clamp(9rem, 24vw, 22rem); line-height: 1; color: var(--bg);
+    }
+    .clock.counting .clock-n { display: grid; }
+    .clock.counting .clock-face { background: var(--ink); }
+    .clock.counting .clock-face img { visibility: hidden; }
+    .nav-inner { max-width: 1360px; padding: 0 clamp(1.25rem, 4vw, 3.5rem); }
+    .clock-hand { transform-origin: 300px 300px; }
+    .clock-arc { transform: rotate(-90deg); transform-origin: 300px 300px; }
+    .slate-brands { background: var(--bg); color: var(--ink); }
+    .slate-brands .hero-logos {
+      max-width: 1360px; margin: 0 auto; min-height: 124px; border: 0;
+      padding: 1.25rem clamp(1.25rem, 4vw, 3.5rem);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem 2rem;
+    }
+    .slate-brands p { margin: 0; font-size: 0.95rem; line-height: 1.5; color: var(--ink-mid); max-width: 27rem; }
+    nav:not(.scrolled) { background: var(--ink); border-color: transparent; backdrop-filter: none; }
+    nav .nav-logo { transition: opacity 0.25s ease, font-size 0.3s ease; }
+    nav:not(.scrolled) .nav-logo { opacity: 0; pointer-events: none; }
+    nav:not(.scrolled) .nav-links a, nav:not(.scrolled) .nav-links a.nav-cv { color: rgba(247,244,239,0.78); }
+    nav:not(.scrolled) .nav-links a:hover { color: var(--bg); }
+    nav:not(.scrolled) .nav-hamburger span { background: var(--bg); }
+    @media (max-width: 680px) {
+      #hero.slate { padding-bottom: 0; min-height: 0; }
+      .slate-in { grid-template-columns: 1fr; gap: 1.75rem; min-height: 0; padding-top: 1.75rem; padding-bottom: 2.25rem; }
+      .clock { order: -1; width: 100%; justify-self: center; }
+      .slate-rows .half { grid-template-columns: 5.8rem minmax(0, 1fr); row-gap: 0; padding: 0; border: 0; }
+      .slate-rows .half dt, .slate-rows .half dd { padding: 0.62rem 0; border-bottom: 1px solid rgba(247,244,239,0.28); align-self: stretch; }
+      .slate-name { font-size: 22vw; white-space: nowrap; margin-bottom: 1.25rem; }
+      .slate-rows div { grid-template-columns: 5.8rem minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -962,46 +1035,38 @@
   </div>
 
   <!-- HERO -->
-  <section id="hero">
-    <div class="hero-content">
-      <div class="hero-tag reveal">Available now · London · Staff or freelance</div>
-      <h1 class="hero-name reveal reveal-d1">
-        QC &amp; Delivery<br><em>Specialist</em>
-      </h1>
-      <p class="hero-subtitle reveal reveal-d2">
-        Five years making sure every asset leaves on spec, on time and right first time — QC, encoding and multi-market delivery for Amazon, LEGO and Mars, plus AI workflow automation. Most recently Senior Media Transfer Operator at WPP&nbsp;Production.
-      </p>
-      <div class="hero-ctas reveal reveal-d3">
-        <a class="hero-cta" href="#about">
-          Learn more
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </a>
-        <a class="hero-cta hero-cta-secondary" href="#showreel">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M6.5 5.5l4 2.5-4 2.5V5.5z" fill="currentColor"/>
-          </svg>
-          Watch Showreel
-        </a>
+  <section id="hero" class="slate">
+    <div class="slate-in">
+      <div>
+        <h1 class="slate-name">Eben Owen</h1>
+        <dl class="slate-rows">
+          <div><dt>Role</dt><dd>Edit Assistant, QC &amp; Delivery</dd></div>
+          <div><dt>Latest</dt><dd>Senior Media Transfer Operator, WPP&nbsp;Production</dd></div>
+          <div class="half"><dt>Experience</dt><dd>Five years</dd><dt>Location</dt><dd>London SE1</dd></div>
+          <div><dt>Status</dt><dd>Available now, staff or freelance</dd></div>
+        </dl>
+        <div class="slate-links"><a href="#showreel">Watch showreel</a><a href="#contact">Get in touch</a></div>
       </div>
-      <div class="hero-logos reveal reveal-d4">
-        <span class="hero-logos-label">Brands and companies worked with</span>
-        <div class="hero-logos-strip">
+      <figure class="clock" id="clock">
+        <div class="clock-face"><img src="photo.jpg" alt="Eben Owen"/><span class="clock-n" id="clockN" aria-hidden="true">3</span></div>
+        <svg viewBox="0 0 600 600" fill="none" aria-hidden="true">
+          <path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(0 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(6 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(12 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(18 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(24 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(30 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(36 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(42 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(48 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(54 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(60 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(66 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(72 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(78 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(84 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(90 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(96 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(102 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(108 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(114 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(120 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(126 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(132 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(138 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(144 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(150 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(156 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(162 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(168 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(174 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(180 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(186 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(192 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(198 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(204 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(210 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(216 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(222 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(228 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(234 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(240 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(246 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(252 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(258 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(264 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(270 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(276 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(282 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(288 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(294 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(300 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(306 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(312 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(318 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(324 300 300)"/><path d="M300 12V40" stroke="#F7F4EF" stroke-opacity="0.9" stroke-width="4" transform="rotate(330 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(336 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(342 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(348 300 300)"/><path d="M300 12V26" stroke="#F7F4EF" stroke-opacity="0.4" stroke-width="2" transform="rotate(354 300 300)"/>
+          <circle cx="300" cy="300" r="234" stroke="#F7F4EF" stroke-opacity=".18" stroke-width="10"/>
+          <circle class="clock-arc" id="clockArc" cx="300" cy="300" r="234" stroke="#B85C2A" stroke-width="10" stroke-dasharray="100 100" pathLength="100"/>
+          <g class="clock-hand" id="clockHand"><path d="M300 78V8" stroke="#F7F4EF" stroke-width="5"/></g>
+        </svg>
+      </figure>
+    </div>
+    <div class="slate-brands"><div class="hero-logos">
+      <p>Brands and companies worked with. Also Mars, Nissan, Sony, Philips, Pepsi, Novartis, Electrolux and Stellantis.</p>
+      <div class="hero-logos-strip">
           <img src="logo-amazon-flat.png" alt="Amazon"/>
           <img src="logo-lego-flat.png" alt="Lego"/>
           <img src="logo-kenvue-flat.png" alt="Kenvue"/>
           <img src="logo-wpp-production-flat.svg" alt="WPP Production"/>
           <img src="logo-omnicom-flat.png" alt="Omnicom Production"/>
         </div>
-        <p class="hero-clients">Also Mars · Nissan · Sony · Philips · Pepsi · Novartis · Electrolux · Stellantis</p>
-      </div>
-    </div>
-    <div class="hero-photo">
-      <img src="photo.jpg" alt="Eben Owen"/>
-    </div>
-    <div class="hero-scroll">Scroll</div>
+    </div></div>
   </section>
 
   <!-- ABOUT -->
@@ -1545,5 +1610,27 @@
   </script>
   <!-- Privacy-friendly analytics, no cookies -->
   <script data-goatcounter="https://ebenowen.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+    // Slate clock: once per visit counts 3-2-1, cuts to the photo, then keeps real seconds
+    (function () {
+      const clock = document.getElementById('clock'), n = document.getElementById('clockN');
+      const hand = document.getElementById('clockHand'), arc = document.getElementById('clockArc');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const set = f => { hand.style.transform = 'rotate(' + f * 360 + 'deg)'; arc.style.strokeDasharray = f * 100 + ' 100'; };
+      const secs = () => { const s = new Date().getSeconds(); set(s / 60); };
+      const live = () => { clock.classList.remove('counting'); secs(); if (!still) setInterval(secs, 1000); };
+      let seen = false;
+      try { seen = sessionStorage.slateSeen; sessionStorage.slateSeen = 1; } catch (e) {}
+      if (still || seen) return live();
+      const step = 650, t0 = performance.now();
+      clock.classList.add('counting');
+      (function tick(t) {
+        const e = Math.max(0, t - t0), i = Math.floor(e / step);
+        if (i > 2) return live();
+        n.textContent = 3 - i; set((e % step) / step);
+        requestAnimationFrame(tick);
+      })(t0);
+    })();
+  </script>
 </body>
 </html>
